@@ -1,0 +1,33 @@
+name: Typecheck
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+  merge_group:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      NX_VERBOSE_LOGGING: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: typecheck
+        run: npx nx affected -t typecheck
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typecheck-reports
+          path: |
+            coverage/
+            dist/
+            reports/
+          retention-days: 7

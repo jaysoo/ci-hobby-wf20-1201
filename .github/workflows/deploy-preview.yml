@@ -1,0 +1,15 @@
+name: Deploy preview
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project to deploy
+        required: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: npx nx run ${{ inputs.project }}:build
+      - run: echo "deploying"

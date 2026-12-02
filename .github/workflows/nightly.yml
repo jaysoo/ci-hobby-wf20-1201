@@ -1,0 +1,11 @@
+name: Nightly
+on:
+  schedule:
+    - cron: '0 6 * * *'
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: npx nx run-many -t lint test build --skip-nx-cache

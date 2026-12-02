@@ -1,0 +1,29 @@
+name: Bundle size
+on:
+  pull_request:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      NX_VERBOSE_LOGGING: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: bundle
+        run: npx nx run-many -t build --projects=tag:publishable && du -sh dist/*
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-reports
+          path: |
+            coverage/
+            dist/
+            reports/
+          retention-days: 7

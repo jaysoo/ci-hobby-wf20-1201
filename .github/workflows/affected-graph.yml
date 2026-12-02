@@ -1,0 +1,30 @@
+name: Affected graph
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      NX_VERBOSE_LOGGING: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: graph
+        run: npx nx graph --affected --file=reports/graph.html
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-reports
+          path: |
+            coverage/
+            dist/
+            reports/
+          retention-days: 7

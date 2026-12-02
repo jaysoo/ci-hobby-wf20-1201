@@ -1,0 +1,16 @@
+name: Setup workspace
+description: Checkout-independent node + npm cache setup shared by CI workflows
+inputs:
+  node-version:
+    description: Node version
+    default: '24'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - uses: nrwl/nx-set-shas@v4
